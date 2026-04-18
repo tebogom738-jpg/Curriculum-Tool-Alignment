@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLC Curriculum Alignment Tool | Gr 7–8 Mathematics</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'IBM Plex Sans', sans-serif; background: #fff; color: #111; font-size: 13.5px; line-height: 1.5; }
+
+.header { background: #111; padding: 20px 36px; display: flex; justify-content: space-between; align-items: center; }
+.header-title h1 { font-family: 'IBM Plex Serif', serif; font-size: 18px; color: #fff; font-weight: 700; }
+.header-title p { font-size: 11px; color: #888; margin-top: 3px; letter-spacing: 2px; text-transform: uppercase; }
+.header-meta { text-align: right; }
+.header-meta span { display: block; font-size: 11px; color: #777; letter-spacing: 1px; text-transform: uppercase; }
+.header-meta strong { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #ddd; }
+
+.top-tabs { display: flex; background: #f8f8f8; border-bottom: 2px solid #e4e4e4; padding: 0 36px; }
+.top-tab { padding: 12px 20px; border: none; background: none; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; color: #777; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+.top-tab:hover { color: #111; background: #f0f0f0; }
+.top-tab.active { color: #111; font-weight: 600; border-bottom: 3px solid #111; background: #fff; }
+
+.page { display: none; } .page.active { display: block; }
+
+/* PLC TOOL */
+.summary-strip { background: #111; color: #fff; padding: 10px 24px; display: flex; gap: 28px; align-items: center; }
+.sum-item { text-align: center; }
+.sum-val { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 500; }
+.sum-lbl { font-size: 10px; color: #888; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+.sum-divider { width: 1px; background: #333; height: 32px; }
+
+.plc-layout { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 160px); }
+
+.panel-header { padding: 16px 24px; border-bottom: 2px solid #111; display: flex; justify-content: space-between; align-items: center; }
+.panel-label { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: #999; font-weight: 500; }
+.panel-title { font-family: 'IBM Plex Serif', serif; font-size: 16px; font-weight: 700; margin-top: 1px; }
+.gr8-panel { border-right: 2px solid #111; }
+.gr8-panel .panel-header { background: #111; }
+.gr8-panel .panel-title, .gr8-panel .panel-label { color: #fff; }
+.gr8-panel .panel-label { color: #aaa; }
+.gr7-panel .panel-header { background: #f4f4f4; }
+.panel-body { padding: 24px; }
+
+.term-filter { display: flex; gap: 6px; margin-bottom: 20px; }
+.term-chip { padding: 5px 14px; border: 1.5px solid #ccc; background: #fff; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.5px; border-radius: 2px; transition: all 0.15s; }
+.term-chip:hover { border-color: #111; }
+.term-chip.active { background: #111; color: #fff; border-color: #111; }
+
+.topic-section { margin-bottom: 20px; }
+.topic-section-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #888; font-weight: 600; padding: 6px 0; border-bottom: 1px solid #e8e8e8; margin-bottom: 10px; }
+
+.topic-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1.5px solid #e4e4e4; border-radius: 2px; margin-bottom: 6px; cursor: pointer; transition: all 0.15s; background: #fff; }
+.topic-item:hover { border-color: #aaa; background: #fafafa; }
+.topic-item.flagged { border-color: #111; background: #f8f8f8; }
+.flag-toggle { width: 18px; height: 18px; border: 1.5px solid #bbb; border-radius: 2px; cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.topic-item.flagged .flag-toggle { background: #111; border-color: #111; }
+.flag-check { color: #fff; font-size: 11px; display: none; }
+.topic-item.flagged .flag-check { display: block; }
+.topic-text { flex: 1; }
+.topic-name { font-weight: 600; font-size: 13px; }
+.topic-sub { font-size: 11.5px; color: #666; margin-top: 2px; }
+
+.flag-details { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e4e4e4; }
+.topic-item.flagged .flag-details { display: block; }
+.severity-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+.severity-label { font-size: 11px; color: #666; font-weight: 500; min-width: 58px; }
+.sev-btn { padding: 3px 10px; border: 1.5px solid #ddd; background: #fff; cursor: pointer; font-size: 11px; font-family: 'IBM Plex Mono', monospace; border-radius: 2px; transition: all 0.12s; }
+.sev-btn:hover { border-color: #111; }
+.sev-btn.active { background: #111; border-color: #111; color: #fff; }
+.notes-area { width: 100%; padding: 7px 10px; border: 1.5px solid #ddd; border-radius: 2px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; resize: vertical; min-height: 60px; color: #111; transition: border 0.15s; outline: none; }
+.notes-area:focus { border-color: #111; }
+.notes-area::placeholder { color: #bbb; }
+
+/* GR7 RESPONSE */
+.flag-card { border: 1.5px solid #e4e4e4; border-radius: 2px; margin-bottom: 10px; overflow: hidden; }
+.flag-card-header { padding: 10px 14px; background: #f4f4f4; border-bottom: 1.5px solid #e4e4e4; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.flag-card-title { font-weight: 600; font-size: 13px; }
+.flag-card-term { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #888; flex-shrink: 0; }
+.sev-badge { display: inline-block; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; border: 1.5px solid #ddd; background: #f0f0f0; color: #555; }
+.sev-badge.moderate { background: #ddd; color: #111; border-color: #ccc; }
+.sev-badge.critical { background: #111; color: #fff; border-color: #111; }
+.flag-card-body { padding: 12px 14px; }
+.gr7-links-label { font-size: 10px; color: #888; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+.gr7-link-selector { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.gr7-link-chip { padding: 4px 10px; border: 1.5px solid #ddd; border-radius: 2px; cursor: pointer; font-size: 11.5px; background: #fff; transition: all 0.12s; }
+.gr7-link-chip:hover { border-color: #888; }
+.gr7-link-chip.linked { background: #111; color: #fff; border-color: #111; }
+.gr7-note-area { width: 100%; padding: 7px 10px; border: 1.5px solid #ddd; border-radius: 2px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; resize: vertical; min-height: 50px; color: #111; margin-bottom: 8px; outline: none; transition: border 0.15s; }
+.gr7-note-area:focus { border-color: #111; }
+.gr7-note-area::placeholder { color: #bbb; }
+.status-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.status-label { font-size: 11px; color: #666; font-weight: 500; }
+.status-btn { padding: 3px 10px; border: 1.5px solid #ddd; background: #fff; cursor: pointer; font-size: 11px; font-family: 'IBM Plex Mono', monospace; border-radius: 2px; transition: all 0.12s; }
+.status-btn:hover { border-color: #111; }
+.status-btn.active { background: #111; color: #fff; border-color: #111; }
+
+.no-flags { text-align: center; padding: 48px 24px; color: #bbb; }
+.no-flags .icon { font-size: 32px; margin-bottom: 12px; }
+
+/* MAP PAGE */
+.map-page { padding: 32px 36px; max-width: 1200px; margin: 0 auto; }
+.map-intro { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 2px solid #111; }
+.map-intro h2 { font-family: 'IBM Plex Serif', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.map-intro p { color: #555; font-size: 13px; max-width: 640px; }
+.map-term-filter { display: flex; gap: 8px; margin-bottom: 24px; }
+.map-term-btn { padding: 6px 18px; border: 1.5px solid #ccc; background: #fff; cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border-radius: 2px; transition: all 0.15s; }
+.map-term-btn:hover { border-color: #111; }
+.map-term-btn.active { background: #111; color: #fff; border-color: #111; }
+
+.connection-card { border: 1.5px solid #e4e4e4; border-radius: 2px; margin-bottom: 14px; overflow: hidden; }
+.connection-card-header { display: grid; grid-template-columns: 1fr 40px 1fr; align-items: center; padding: 14px 18px; background: #f8f8f8; border-bottom: 1.5px solid #e4e4e4; gap: 12px; }
+.conn-grade { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #999; font-weight: 600; }
+.conn-topic { font-weight: 700; font-size: 13.5px; color: #111; margin-top: 2px; }
+.conn-arrow { text-align: center; font-size: 18px; color: #bbb; }
+.connection-card-body { padding: 14px 18px; }
+.conn-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.conn-col-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #999; font-weight: 600; margin-bottom: 6px; }
+.conn-skill-list { list-style: none; }
+.conn-skill-list li { font-size: 12.5px; color: #333; padding: 3px 0; border-bottom: 1px solid #f0f0f0; }
+.conn-skill-list li:last-child { border-bottom: none; }
+.conn-skill-list li::before { content: "— "; color: #bbb; }
+.conn-note { margin-top: 12px; padding: 10px 14px; background: #f8f8f8; border-left: 3px solid #111; font-size: 12px; color: #444; }
+.conn-term-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #999; margin-bottom: 4px; }
+
+/* DASHBOARD */
+.dash-page { padding: 32px 36px; max-width: 1000px; margin: 0 auto; }
+.dash-intro { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 2px solid #111; }
+.dash-intro h2 { font-family: 'IBM Plex Serif', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.dash-intro p { color: #555; font-size: 13px; }
+.dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+.dash-card { border: 1.5px solid #e4e4e4; padding: 20px 22px; border-radius: 2px; }
+.dash-card-num { font-family: 'IBM Plex Mono', monospace; font-size: 36px; font-weight: 500; }
+.dash-card-label { font-size: 12px; color: #777; margin-top: 4px; }
+.dash-card.highlight { background: #111; border-color: #111; }
+.dash-card.highlight .dash-card-num { color: #fff; }
+.dash-card.highlight .dash-card-label { color: #aaa; }
+.dash-table { width: 100%; border-collapse: collapse; }
+.dash-table th { text-align: left; padding: 10px 14px; background: #111; color: #fff; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+.dash-table td { padding: 11px 14px; border-bottom: 1px solid #ebebeb; font-size: 13px; vertical-align: top; }
+.dash-table tr:last-child td { border-bottom: none; }
+.dash-table tr:hover td { background: #fafafa; }
+.td-topic { font-weight: 600; }
+.td-links { color: #555; font-size: 12px; }
+.td-term { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #888; }
+.empty-dash { text-align: center; padding: 60px; color: #ccc; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    <h1>PLC Curriculum Alignment Tool</h1>
+    <p>Mathematics · Grade 7 → Grade 8 · Terms 1–4</p>
+  </div>
+  <div class="header-meta">
+    <span>Academic Year</span>
+    <strong>2026</strong>
+  </div>
+</div>
+
+<div class="top-tabs">
+  <button class="top-tab active" onclick="switchPage('plc',this)">PLC Feedback Tool</button>
+  <button class="top-tab" onclick="switchPage('map',this)">Curriculum Connections Map</button>
+  <button class="top-tab" onclick="switchPage('dash',this)">Summary Dashboard</button>
+</div>
+
+<!-- PAGE 1: PLC TOOL -->
+<div class="page active" id="page-plc">
+  <div class="summary-strip">
+    <div class="sum-item"><div class="sum-val" id="sum-flagged">0</div><div class="sum-lbl">Topics Flagged</div></div>
+    <div class="sum-divider"></div>
+    <div class="sum-item"><div class="sum-val" id="sum-critical">0</div><div class="sum-lbl">Critical</div></div>
+    <div class="sum-divider"></div>
+    <div class="sum-item"><div class="sum-val" id="sum-moderate">0</div><div class="sum-lbl">Moderate</div></div>
+    <div class="sum-divider"></div>
+    <div class="sum-item"><div class="sum-val" id="sum-addressed">0</div><div class="sum-lbl">Addressed</div></div>
+  </div>
+  <div class="plc-layout">
+    <div class="gr8-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-label">Grade 8 Teacher</div>
+          <div class="panel-title">Flag Struggling Topics</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:#aaa;margin-bottom:16px;">Tick any topic where learners are underperforming. Add notes and rate severity.</p>
+        <div class="term-filter">
+          <button class="term-chip active" onclick="filterGr8Term('all',this)">All Terms</button>
+          <button class="term-chip" onclick="filterGr8Term('T1',this)">Term 1</button>
+          <button class="term-chip" onclick="filterGr8Term('T2',this)">Term 2</button>
+          <button class="term-chip" onclick="filterGr8Term('T3',this)">Term 3</button>
+          <button class="term-chip" onclick="filterGr8Term('T4',this)">Term 4</button>
+        </div>
+        <div id="gr8-topic-list"></div>
+      </div>
+    </div>
+    <div class="gr7-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-label">Grade 7 Teacher</div>
+          <div class="panel-title">View Flags &amp; Respond</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:12px;color:#666;margin-bottom:16px;">For each flagged topic, link it to the Grade 7 content covered, add context, and mark your response.</p>
+        <div id="gr7-response-list">
+          <div class="no-flags"><div class="icon">🚩</div><p>No topics flagged yet.<br>Grade 8 teacher flags appear here.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: MAP -->
+<div class="page" id="page-map">
+  <div class="map-page">
+    <div class="map-intro">
+      <h2>Curriculum Connections Map</h2>
+      <p>A reference overview of how Grade 8 topics build directly on Grade 7 prerequisite knowledge, across all four terms.</p>
+    </div>
+    <div class="map-term-filter">
+      <button class="map-term-btn active" onclick="filterMapTerm('all',this)">All Terms</button>
+      <button class="map-term-btn" onclick="filterMapTerm('T1',this)">Term 1</button>
+      <button class="map-term-btn" onclick="filterMapTerm('T2',this)">Term 2</button>
+      <button class="map-term-btn" onclick="filterMapTerm('T3',this)">Term 3</button>
+      <button class="map-term-btn" onclick="filterMapTerm('T4',this)">Term 4</button>
+    </div>
+    <div id="map-cards"></div>
+  </div>
+</div>
+
+<!-- PAGE 3: DASHBOARD -->
+<div class="page" id="page-dash">
+  <div class="dash-page">
+    <div class="dash-intro">
+      <h2>Summary Dashboard</h2>
+      <p>A live overview of all flagged curriculum gaps and Grade 7 responses.</p>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card highlight"><div class="dash-card-num" id="d-total">0</div><div class="dash-card-label">Total Topics Flagged</div></div>
+      <div class="dash-card"><div class="dash-card-num" id="d-critical">0</div><div class="dash-card-label">Critical Priority</div></div>
+      <div class="dash-card"><div class="dash-card-num" id="d-addressed">0</div><div class="dash-card-label">Will Reinforce / Addressed</div></div>
+    </div>
+    <div id="dash-table-wrap"><div class="empty-dash">No flags recorded yet. Use the PLC Feedback Tool to get started.</div></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────
+const gr8Topics = [
+  {id:'g8t1_1',term:'T1',topic:'Whole Numbers – Properties & Factors',sub:'Commutative, associative, distributive properties; prime factors; LCM & HCF to 3-digit numbers'},
+  {id:'g8t1_2',term:'T1',topic:'Whole Numbers – Ratio, Rate & Financial Contexts',sub:'Ratio, rate, sharing; profit/loss/VAT, budgets, loans, simple interest, hire purchase, exchange rates'},
+  {id:'g8t1_3',term:'T1',topic:'Integers – All Four Operations',sub:'Multiply & divide integers; squares/cubes/roots; commutative/associative/distributive properties; additive & multiplicative inverses'},
+  {id:'g8t1_4',term:'T1',topic:'Common Fractions – All Operations, Roots & Percentages',sub:'Divide fractions; squares/cubes/roots of fractions; % increase/decrease; equivalent forms'},
+  {id:'g8t1_5',term:'T1',topic:'Decimal Fractions – Multiply/Divide & Roots',sub:'Multiply & divide decimals by decimals; squares/cubes/roots of decimals; equivalent forms'},
+  {id:'g8t1_6',term:'T1',topic:'Numeric & Geometric Patterns – Algebraic Representation',sub:'Extend patterns; describe rules in algebraic language; patterns in tables & diagrams'},
+  {id:'g8t2_1',term:'T2',topic:'Exponents – Laws & Scientific Notation',sub:'Integers in exponential form; scientific notation; laws (aᵐ×aⁿ, aᵐ÷aⁿ, (at)ⁿ, a⁰=1); roots of rationals'},
+  {id:'g8t2_2',term:'T2',topic:'Algebraic Expressions – Language & Simplification',sub:'Variables/constants/coefficients; like & unlike terms; expand & simplify; substitution'},
+  {id:'g8t2_3',term:'T2',topic:'Algebraic Equations – Solving & Substitution',sub:'Set up & solve equations; additive/multiplicative inverses; laws of exponents; ordered pairs'},
+  {id:'g8t2_4',term:'T2',topic:'Functions & Relationships – Input/Output & Equations',sub:'Input/output values using equations; equivalence across verbal, flow diagram, table, formula, equation'},
+  {id:'g8t2_5',term:'T2',topic:'Graphs – Interpret & Draw on Cartesian Plane',sub:'Global graphs: linear/non-linear, increasing/decreasing, max/min, discrete/continuous; plot points'},
+  {id:'g8t3_1',term:'T3',topic:'Data Handling – Organise, Summarise & Probability',sub:'Collect & organise data; mean/median/mode/range; probability: list outcomes, calculate, compare relative frequency'},
+  {id:'g8t3_2',term:'T3',topic:'Geometry of Straight Lines – Angle Relationships',sub:'Angles from perpendicular, intersecting & parallel lines cut by transversal; solve problems'},
+  {id:'g8t3_3',term:'T3',topic:'Geometry of 2D Shapes – Triangles',sub:'Classify & define triangles; interior angles; equilateral & isosceles properties; constructions'},
+  {id:'g8t3_4',term:'T3',topic:'Geometry of 2D Shapes – Quadrilaterals & Congruency',sub:'Classify quadrilaterals (parallelogram, rectangle, square, rhombus, trapezium, kite); similar & congruent shapes'},
+  {id:'g8t4_1',term:'T4',topic:'Theorem of Pythagoras',sub:'Investigate side relationships; identify right-angled triangles; calculate missing sides; surd form'},
+  {id:'g8t4_2',term:'T4',topic:'Transformation Geometry – Cartesian Plane',sub:'Reflect, translate, rotate points & triangles on Cartesian plane; reflections in y=x; enlargements with scale factor'},
+  {id:'g8t4_3',term:'T4',topic:'Area & Perimeter of 2D Shapes – Circles & Polygons',sub:'Formulae for squares, rectangles, triangles, circles; decompose polygons; π; SI conversions mm²↔cm²↔m²↔km²'},
+  {id:'g8t4_4',term:'T4',topic:'Surface Area & Volume of 3D Objects – Triangular Prisms',sub:'Cubes, rectangular prisms, triangular prisms; capacity; SI conversions mm²↔cm²↔m², mm³↔cm³↔m³, ml↔l↔kl'},
+];
+
+const gr7Topics = [
+  {id:'g7t1_1',term:'T1',label:'Whole Numbers – all operations, properties, LCM/HCF, prime factors'},
+  {id:'g7t1_2',term:'T1',label:'Whole Numbers – ratio, rate, financial contexts (profit/loss, budgets, simple interest)'},
+  {id:'g7t1_3',term:'T1',label:'Common Fractions – add/subtract/multiply including mixed numbers; percentages'},
+  {id:'g7t1_4',term:'T1',label:'Decimal Fractions – place value, all operations, equivalence (fraction/decimal/%)'},
+  {id:'g7t2_1',term:'T2',label:'Exponents – squares/cubes & roots to 12²/6³; exponential form; basic laws; exponents ≤ 5'},
+  {id:'g7t2_2',term:'T2',label:'Integers – counting, ordering, add & subtract; commutative/associative properties'},
+  {id:'g7t2_3',term:'T2',label:'Numeric & Geometric Patterns – investigate & describe rules in own words'},
+  {id:'g7t2_4',term:'T2',label:'Functions & Relationships – flow diagrams, tables, formulae; equivalence between representations'},
+  {id:'g7t3_1',term:'T3',label:'Construction of Geometric Figures – accurately construct angles, parallel & perpendicular lines'},
+  {id:'g7t3_2',term:'T3',label:'Geometry of Straight Lines – define line segment, ray, straight line, parallel, perpendicular'},
+  {id:'g7t3_3',term:'T3',label:'Geometry of 2D Shapes – classify triangles & quadrilaterals; similar & congruent figures'},
+  {id:'g7t3_4',term:'T3',label:'Transformation Geometry – translations, reflections, rotations, enlargements on squared paper'},
+  {id:'g7t4_1',term:'T4',label:'Area & Perimeter of 2D Shapes – squares, rectangles, triangles; SI conversions'},
+  {id:'g7t4_2',term:'T4',label:'Surface Area & Volume of 3D Objects – cubes, rectangular prisms; capacity; SI conversions'},
+  {id:'g7t4_3',term:'T4',label:'Data Handling – full data cycle; mean/median/mode/range; bar/pie/histogram graphs'},
+];
+
+const suggestedLinks = {
+  g8t1_1:['g7t1_1'], g8t1_2:['g7t1_2'], g8t1_3:['g7t2_2'],
+  g8t1_4:['g7t1_3'], g8t1_5:['g7t1_4'], g8t1_6:['g7t2_3'],
+  g8t2_1:['g7t2_1'], g8t2_2:['g7t2_4'], g8t2_3:['g7t2_4'],
+  g8t2_4:['g7t2_4'], g8t2_5:['g7t2_4'],
+  g8t3_1:['g7t4_3'], g8t3_2:['g7t3_1','g7t3_2'],
+  g8t3_3:['g7t3_3'], g8t3_4:['g7t3_3','g7t3_4'],
+  g8t4_1:['g7t4_1','g7t3_3'], g8t4_2:['g7t3_4'],
+  g8t4_3:['g7t4_1'], g8t4_4:['g7t4_2'],
+};
+
+const connections = [
+  // TERM 1
+  {term:'T1',gr8:'Whole Numbers – Properties & Multiples/Factors',gr7:'Whole Numbers – All Operations & Prime Factors',
+   gr8skills:['Commutative, associative, distributive properties','Prime factors of 3-digit numbers','LCM & HCF by inspection/factorisation','Additive & multiplicative identity elements'],
+   gr7skills:['All four operations with whole numbers','Prime factors of 3-digit numbers','LCM and HCF by inspection/factorisation','Properties of operations; identity elements 0 & 1'],
+   note:'Grade 8 revisits all of these directly. If learners cannot find LCM/HCF or apply properties fluently, Grade 8 fraction and algebra work will stall.'},
+  {term:'T1',gr8:'Whole Numbers – Ratio, Rate & Financial Contexts',gr7:'Whole Numbers – Problem Solving (Ratio, Rate, Financial)',
+   gr8skills:['Ratio & rate problems','Sharing in a given ratio','Profit/loss, VAT, discount','Hire purchase, simple interest, exchange rates'],
+   gr7skills:['Ratio & rate problems','Sharing in a given ratio','Profit, loss, discount','Budgets, accounts, loans, simple interest'],
+   note:'Grade 8 extends to hire purchase and exchange rates, and adds VAT. Gaps here compound into sustained financial maths difficulty across Grade 8.'},
+  {term:'T1',gr8:'Integers – All Four Operations, Properties & Inverses',gr7:'Integers – Counting, Ordering & Add/Subtract',
+   gr8skills:['Multiply & divide with integers','All four operations including squares/cubes/roots','Commutative, associative, distributive properties','Additive & multiplicative inverses'],
+   gr7skills:['Count forwards/backwards in integers','Recognise, order & compare integers','Add & subtract with integers','Commutative & associative properties for integers'],
+   note:'Grade 7 only introduces addition & subtraction. Grade 8 immediately extends to multiplication, division and roots. Weak integer foundations are among the most common Grade 8 failure points.'},
+  {term:'T1',gr8:'Common Fractions – Division, Roots & Percentages',gr7:'Common Fractions – Add/Subtract/Multiply & Percentages',
+   gr8skills:['Divide whole numbers and fractions by fractions','Squares/cubes/roots of fractions','Percentage increase/decrease – calculate amounts','Equivalent forms: fractions ↔ decimals ↔ percentages'],
+   gr7skills:['Add & subtract fractions including unlike denominators','Multiply common fractions including mixed numbers','Convert mixed numbers to improper fractions','Calculate % of a whole; % increase/decrease'],
+   note:'Division of fractions and roots of fractions are entirely new in Grade 8. If basic operations are insecure from Grade 7, the jump to Grade 8 fraction work is too large.'},
+  {term:'T1',gr8:'Decimal Fractions – Multiply/Divide Decimals & Roots',gr7:'Decimal Fractions – Place Value, All Operations',
+   gr8skills:['Multiply decimals by decimals (beyond 1 decimal place)','Divide decimals by decimals','Squares/cubes/roots of decimals','Equivalent forms: fraction ↔ decimal ↔ %'],
+   gr7skills:['Place value to 3 decimal places; rounding to 2 d.p.','Add & subtract to 3 decimal places','Multiply decimals by whole numbers & by decimals','Divide decimals by whole numbers'],
+   note:'Grade 7 divides decimals only by whole numbers. Grade 8 divides by decimals and applies roots. Secure place value and decimal multiplication in Grade 7 Term 1 is non-negotiable.'},
+  {term:'T1',gr8:'Numeric & Geometric Patterns – Algebraic Representation',gr7:'Numeric & Geometric Patterns – Investigate & Describe Rules',
+   gr8skills:['Extend patterns represented algebraically','Describe general rules in algebraic language','Patterns in tables, diagrams, and own creation'],
+   gr7skills:['Investigate patterns: diagram, table, own creation','Not limited to constant difference or ratio','Describe general rules for patterns in own words'],
+   note:'Grade 8 formalises Grade 7 verbal rules into algebraic notation — a critical bridge to the algebra introduced in Term 2.'},
+  // TERM 2
+  {term:'T2',gr8:'Exponents – Laws & Scientific Notation',gr7:'Exponents – Exponential Form & Basic Operations',
+   gr8skills:['Integers in exponential form','Scientific notation (positive exponents)','Laws: aᵐ×aⁿ=aᵐ⁺ⁿ, aᵐ÷aⁿ=aᵐ⁻ⁿ, (at)ⁿ=aⁿtⁿ, a⁰=1','Squares, cubes & roots of rational numbers'],
+   gr7skills:['Represent numbers in exponential form: aᵇ = a×a×…','Squares to 12² and cubes to 6³, and their roots','Calculations with exponents limited to exponent ≤ 5','Appropriate laws of operations with exponents'],
+   note:'Grade 7 lays the exponential form foundation. Grade 8 introduces formal laws and zero/integer exponents. Fluency with exponential notation in Grade 7 is essential.'},
+  {term:'T2',gr8:'Algebraic Expressions – Language & Simplification',gr7:'Functions & Relationships – Rules in Symbolic Form',
+   gr8skills:['Identify variables, constants, coefficients, exponents','Like & unlike terms','Add/subtract like terms; multiply monomials by polynomials','Determine numerical value by substitution'],
+   gr7skills:['Recognise rules/relationships in symbolic form','Identify variables and constants in formulae','Determine numerical value by substitution','Analyse number sentences that describe a situation'],
+   note:'Grade 7 introduces symbolic representation informally through number sentences. Grade 8 formalises algebraic language. Confusion between variables and constants from Grade 7 becomes a significant algebra barrier.'},
+  {term:'T2',gr8:'Algebraic Equations – Solving & Substitution',gr7:'Functions & Relationships – Number Sentences & Formulae',
+   gr8skills:['Set up equations for problem situations','Solve using additive & multiplicative inverses','Use laws of exponents in equations','Generate tables of ordered pairs by substitution'],
+   gr7skills:['Write number sentences to describe situations','Solve number sentences by inspection/trial and improvement','Determine numerical value by substitution','Identify variables & constants in equations'],
+   note:'Grade 7\'s number sentences are the informal precursor to Grade 8 equations. The shift from trial-and-improvement to formal algebraic methods is significant — ensure the concept of inverse operations is solid.'},
+  {term:'T2',gr8:'Functions & Relationships – Equations as Representations',gr7:'Functions & Relationships – Flow Diagrams, Tables & Formulae',
+   gr8skills:['Determine input/output values using equations','Equivalence across: verbal, flow diagram, table, formula, equation'],
+   gr7skills:['Input/output values using flow diagrams, tables, formulae','Equivalence across verbal, flow diagram, table, formula, number sentence'],
+   note:'Grade 8 adds equations as a fifth form of representation. Learners who are not confident with flow diagrams and tables in Grade 7 cannot access the Grade 8 functions work.'},
+  {term:'T2',gr8:'Graphs – Interpret & Draw on Cartesian Plane',gr7:'Functions & Relationships – Tables, Formulae & Equivalence',
+   gr8skills:['Analyse global graphs: linear/non-linear, increasing/decreasing','Max/min, discrete/continuous features','Plot ordered pairs & draw graphs on Cartesian plane'],
+   gr7skills:['Determine input/output from tables and formulae','Equivalent forms across representations','Describe relationships using number sentences'],
+   note:'Drawing and interpreting formal graphs on the Cartesian plane is new in Grade 8. Grade 7\'s table work directly feeds into generating ordered pairs for plotting — this connection must be made explicit.'},
+  // TERM 3
+  {term:'T3',gr8:'Data Handling – Organise, Summarise & Probability',gr7:'Data Handling – Full Data Cycle',
+   gr8skills:['Pose questions; distinguish samples vs. populations','Stem-and-leaf; grouped data; tally marks & tables','Mean, median, mode, range, extremes','Probability: list outcomes, determine probability, relative frequency'],
+   gr7skills:['Full data cycle: collect, organise, represent, interpret, analyse, report','Bar graphs, double bar graphs, histograms, pie charts','Mean, median, mode, range','Summarise data in paragraphs with conclusions'],
+   note:'Grade 7 covers the complete data cycle including graphical representation. Grade 8 deepens analysis and introduces probability formally. Weak interpretation skills in Grade 7 directly affect Grade 8 analysis quality.'},
+  {term:'T3',gr8:'Geometry of Straight Lines – Angle Relationships',gr7:'Geometry of Straight Lines – Definitions & Construction',
+   gr8skills:['Pairs of angles: perpendicular lines','Angles at intersecting lines','Parallel lines cut by a transversal','Solve geometric problems using angle relationships'],
+   gr7skills:['Define: line segment, ray, straight line, parallel lines, perpendicular lines','Accurately construct angles to 1° using protractor','Construct parallel and perpendicular lines with compass & ruler'],
+   note:'Grade 7 defines and constructs. Grade 8 applies angle relationships to solve problems. Learners who cannot name or visualise angle types from Grade 7 cannot access Grade 8 problem solving at all.'},
+  {term:'T3',gr8:'Geometry of 2D Shapes – Triangles & Quadrilaterals',gr7:'Geometry of 2D Shapes – Classification & Properties',
+   gr8skills:['Define & classify equilateral, isosceles, right-angled triangles','Investigate interior angles (sum = 180°)','Classify quadrilaterals: parallelogram, rectangle, square, rhombus, trapezium, kite','Investigate sides & angles of quadrilaterals; similar & congruent shapes'],
+   gr7skills:['Describe & compare triangles by sides and angles','Describe quadrilaterals: sides, parallel/perpendicular sides, angles','Recognise similar & congruent figures by shape & size','Solve simple geometric problems using known properties'],
+   note:'Grade 8 requires formal definitions and proof-type reasoning. The Grade 7 classification vocabulary and property knowledge must be secure — these are not revisited from scratch in Grade 8.'},
+  {term:'T3',gr8:'Transformation Geometry – Cartesian Plane',gr7:'Transformation Geometry – Squared Paper',
+   gr8skills:['Reflect, translate, rotate points & triangles on coordinate plane','Reflection in x-axis, y-axis, and line y=x','Enlargements/reductions with scale factor on Cartesian plane'],
+   gr7skills:['Translations, reflections and rotations on squared paper','Identify and draw lines of symmetry','Enlargements & reductions on squared paper'],
+   note:'Grade 7 performs transformations informally on squared paper. Grade 8 formalises this on the Cartesian plane with coordinates. The conceptual leap is significant — ensure Grade 7 learners understand transformation direction and symmetry.'},
+  // TERM 4
+  {term:'T4',gr8:'Theorem of Pythagoras',gr7:'Right-Angled Triangles, Squares & Square Roots',
+   gr8skills:['Investigate side relationships in right-angled triangles','Determine if a triangle is right-angled given 3 sides','Calculate missing sides using Pythagoras','Leave irrational answers in surd form'],
+   gr7skills:['Identify and describe right-angled triangles (from 2D shapes classification)','Squares and square roots of whole numbers (from exponents work)','Classify triangles by sides and angles'],
+   note:'Pythagoras is entirely new in Grade 8. It depends on: recognising right-angled triangles, applying square roots, and comfort with irrational numbers. Weak roots from Grade 7 Term 2 = weak Pythagoras.'},
+  {term:'T4',gr8:'Area & Perimeter – Circles & Complex Polygons',gr7:'Area & Perimeter – Polygons',
+   gr8skills:['Area & perimeter: squares, rectangles, triangles, circles','Decompose complex polygons into rectangles/triangles','Circumference = πd; Area = πr²; meaning of irrational number π','SI unit conversions: mm²↔cm²↔m²↔km²'],
+   gr7skills:['Perimeter of regular & irregular polygons','Area of squares, rectangles, triangles','Calculate to at least 1 decimal place','SI unit conversions: mm²↔cm², cm²↔m²'],
+   note:'Circles and π are entirely new additions in Grade 8. The polygon decomposition strategy extends Grade 7. Grade 7 area formulae must be memorised — Grade 8 builds on them immediately and does not re-teach them.'},
+  {term:'T4',gr8:'Surface Area & Volume – Extended to Triangular Prisms',gr7:'Surface Area & Volume – Cubes & Rectangular Prisms',
+   gr8skills:['Surface area, volume, capacity of cubes, rectangular & triangular prisms','Interrelationship between surface area and volume','SI conversions: mm²↔cm²↔m², mm³↔cm³↔m³, ml↔l↔kl'],
+   gr7skills:['Surface area, volume, capacity of cubes and rectangular prisms','Interrelationship between surface area and volume','SI conversions: mm²↔cm², cm²↔m², mm³↔cm³, cm³↔m³, 1cm³↔1ml, 1m³↔1kl'],
+   note:'Grade 8 adds triangular prisms as a direct extension. The Grade 7 formulae for cubes and rectangular prisms must be memorised. Conversion equivalences (ml↔cm³) should be automatic before entering Grade 8.'},
+];
+
+// ── STATE ──────────────────────────────────────────
+let state = {};
+let gr8Filter = 'all';
+let mapFilter = 'all';
+
+function gs(id) {
+  if (!state[id]) state[id] = {flagged:false,severity:'',notes:'',links:[],gr7note:'',status:''};
+  return state[id];
+}
+function save() { try { localStorage.setItem('plc26',JSON.stringify(state)); } catch(e){} }
+function load() { try { const s=localStorage.getItem('plc26'); if(s) state=JSON.parse(s); } catch(e){} }
+
+// ── RENDER GR8 PANEL ──────────────────────────────
+function renderGr8() {
+  const termLabels = {T1:'Term 1',T2:'Term 2',T3:'Term 3',T4:'Term 4'};
+  let html = '';
+  ['T1','T2','T3','T4'].forEach(term => {
+    const topics = gr8Topics.filter(t => t.term === term);
+    const vis = gr8Filter==='all'||gr8Filter===term ? '' : 'display:none';
+    html += `<div class="topic-section" data-term="${term}" style="${vis}">
+      <div class="topic-section-label">${termLabels[term]}</div>`;
+    topics.forEach(t => {
+      const s = gs(t.id);
+      html += `<div class="topic-item${s.flagged?' flagged':''}" id="item-${t.id}" onclick="toggleFlag('${t.id}')">
+        <div class="flag-toggle"><span class="flag-check">✓</span></div>
+        <div class="topic-text">
+          <div class="topic-name">${t.topic}</div>
+          <div class="topic-sub">${t.sub}</div>
+          <div class="flag-details" onclick="event.stopPropagation()">
+            <div class="severity-row">
+              <span class="severity-label">Severity:</span>
+              <button class="sev-btn${s.severity==='minor'?' active':''}" onclick="setSev('${t.id}','minor')">Minor</button>
+              <button class="sev-btn${s.severity==='moderate'?' active':''}" onclick="setSev('${t.id}','moderate')">Moderate</button>
+              <button class="sev-btn${s.severity==='critical'?' active':''}" onclick="setSev('${t.id}','critical')">Critical</button>
+            </div>
+            <textarea class="notes-area" placeholder="Describe the specific gap or observation…" onchange="setNotes('${t.id}',this.value)">${s.notes}</textarea>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('gr8-topic-list').innerHTML = html;
+}
+
+// ── RENDER GR7 PANEL ──────────────────────────────
+function renderGr7() {
+  const flagged = gr8Topics.filter(t => gs(t.id).flagged);
+  const el = document.getElementById('gr7-response-list');
+  if (!flagged.length) {
+    el.innerHTML = '<div class="no-flags"><div class="icon">🚩</div><p>No topics flagged yet.<br>Grade 8 teacher flags appear here.</p></div>';
+    return;
+  }
+  const termLabels = {T1:'Term 1',T2:'Term 2',T3:'Term 3',T4:'Term 4'};
+  let html = '';
+  flagged.forEach(t => {
+    const s = gs(t.id);
+    const sev = s.severity||'minor';
+    const sugg = suggestedLinks[t.id]||[];
+    const chips = gr7Topics.map(g => {
+      const linked = s.links.includes(g.id);
+      const star = sugg.includes(g.id) ? '★ ' : '';
+      return `<span class="gr7-link-chip${linked?' linked':''}" onclick="toggleLink('${t.id}','${g.id}')">${star}${g.label}</span>`;
+    }).join('');
+    html += `<div class="flag-card">
+      <div class="flag-card-header">
+        <div>
+          <div class="flag-card-title">${t.topic}</div>
+          <div style="margin-top:4px"><span class="sev-badge ${sev}">${sev}</span></div>
+          ${s.notes?`<div style="font-size:11.5px;color:#666;margin-top:6px;font-style:italic">"${s.notes}"</div>`:''}
+        </div>
+        <div class="flag-card-term">${termLabels[t.term]}</div>
+      </div>
+      <div class="flag-card-body">
+        <div class="gr7-links-label">Link to Grade 7 Topic(s) — ★ = directly related content</div>
+        <div class="gr7-link-selector">${chips}</div>
+        <textarea class="gr7-note-area" placeholder="Add context or response (e.g. 'Covered in Term 2 but learners struggled with…')" onchange="setGr7Note('${t.id}',this.value)">${s.gr7note}</textarea>
+        <div class="status-row">
+          <span class="status-label">Mark as:</span>
+          <button class="status-btn${s.status==='will-reinforce'?' active':''}" onclick="setStatus('${t.id}','will-reinforce')">Will Reinforce</button>
+          <button class="status-btn${s.status==='addressed'?' active':''}" onclick="setStatus('${t.id}','addressed')">Already Addressed</button>
+          <button class="status-btn${s.status==='monitoring'?' active':''}" onclick="setStatus('${t.id}','monitoring')">Monitoring</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ── RENDER MAP ──────────────────────────────────
+function renderMap() {
+  const termLabels = {T1:'Term 1',T2:'Term 2',T3:'Term 3',T4:'Term 4'};
+  const filtered = connections.filter(c => mapFilter==='all'||c.term===mapFilter);
+  if (!filtered.length) { document.getElementById('map-cards').innerHTML='<p style="color:#aaa;padding:20px">No connections for this term.</p>'; return; }
+  let html = '';
+  filtered.forEach(c => {
+    html += `<div class="connection-card">
+      <div class="connection-card-header">
+        <div><div class="conn-grade">${termLabels[c.term]} · Grade 8 Topic</div><div class="conn-topic">${c.gr8}</div></div>
+        <div class="conn-arrow">←</div>
+        <div><div class="conn-grade">${termLabels[c.term]} · Grade 7 Prerequisite</div><div class="conn-topic">${c.gr7}</div></div>
+      </div>
+      <div class="connection-card-body">
+        <div class="conn-detail-grid">
+          <div><div class="conn-col-label">What Grade 8 Requires</div><ul class="conn-skill-list">${c.gr8skills.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+          <div><div class="conn-col-label">What Grade 7 Covers</div><ul class="conn-skill-list">${c.gr7skills.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+        </div>
+        <div class="conn-note">⚠ ${c.note}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('map-cards').innerHTML = html;
+}
+
+// ── RENDER DASHBOARD ──────────────────────────────
+function renderDash() {
+  const flagged = gr8Topics.filter(t => gs(t.id).flagged);
+  document.getElementById('d-total').textContent = flagged.length;
+  document.getElementById('d-critical').textContent = flagged.filter(t=>gs(t.id).severity==='critical').length;
+  document.getElementById('d-addressed').textContent = flagged.filter(t=>['addressed','will-reinforce'].includes(gs(t.id).status)).length;
+  const wrap = document.getElementById('dash-table-wrap');
+  if (!flagged.length) { wrap.innerHTML='<div class="empty-dash">No flags recorded yet. Use the PLC Feedback Tool to get started.</div>'; return; }
+  const tl = {T1:'Term 1',T2:'Term 2',T3:'Term 3',T4:'Term 4'};
+  const rows = flagged.map(t => {
+    const s = gs(t.id);
+    const linked = s.links.map(lid=>gr7Topics.find(g=>g.id===lid)?.label).filter(Boolean).join('; ')||'—';
+    const status = s.status ? s.status.replace('-',' ') : '—';
+    return `<tr><td class="td-term">${tl[t.term]}</td><td class="td-topic">${t.topic}</td><td><span class="sev-badge ${s.severity||''}">${s.severity||'—'}</span></td><td class="td-links">${linked}</td><td>${status}</td></tr>`;
+  }).join('');
+  wrap.innerHTML = `<table class="dash-table"><thead><tr><th>Term</th><th>Gr 8 Topic Flagged</th><th>Severity</th><th>Linked Gr 7 Topics</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ── SUMMARY ──────────────────────────────────────
+function updateSummary() {
+  const f = gr8Topics.filter(t=>gs(t.id).flagged);
+  document.getElementById('sum-flagged').textContent = f.length;
+  document.getElementById('sum-critical').textContent = f.filter(t=>gs(t.id).severity==='critical').length;
+  document.getElementById('sum-moderate').textContent = f.filter(t=>gs(t.id).severity==='moderate').length;
+  document.getElementById('sum-addressed').textContent = f.filter(t=>['addressed','will-reinforce'].includes(gs(t.id).status)).length;
+}
+
+// ── INTERACTIONS ─────────────────────────────────
+function toggleFlag(id) { const s=gs(id); s.flagged=!s.flagged; if(!s.flagged){s.severity='';s.notes='';} save(); renderGr8(); renderGr7(); updateSummary(); }
+function setSev(id,sev) { event.stopPropagation(); gs(id).severity=sev; save(); renderGr8(); updateSummary(); }
+function setNotes(id,val) { gs(id).notes=val; save(); renderGr7(); }
+function toggleLink(id,g7id) { const s=gs(id); const i=s.links.indexOf(g7id); if(i>-1) s.links.splice(i,1); else s.links.push(g7id); save(); renderGr7(); }
+function setGr7Note(id,val) { gs(id).gr7note=val; save(); }
+function setStatus(id,status) { const s=gs(id); s.status=s.status===status?'':status; save(); renderGr7(); updateSummary(); }
+
+function filterGr8Term(term, btn) {
+  gr8Filter=term;
+  document.querySelectorAll('.term-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#gr8-topic-list .topic-section').forEach(sec=>{
+    sec.style.display=(term==='all'||sec.dataset.term===term)?'':'none';
+  });
+}
+
+function filterMapTerm(term, btn) {
+  mapFilter=term;
+  document.querySelectorAll('.map-term-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMap();
+}
+
+function switchPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.top-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  btn.classList.add('active');
+  if(page==='dash') renderDash();
+}
+
+// ── INIT ─────────────────────────────────────────
+load(); renderGr8(); renderGr7(); renderMap(); updateSummary();
+</script>
+</body>
+</html>
